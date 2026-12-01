@@ -1,0 +1,8 @@
+Název
+Hledání sousedských mnohostěnů pomocí evolučních algoritmů 
+Search for neighborly polyhedra with evolutionary algorithms
+
+Zadání
+Čtyřstěn a Szilassiho polyedr jsou polyedry, které nemají žádné sebeprůniky a zároveň každá jejich stěna sdílí hranu s každou jinou stěnou. Polyedrům s takovou vlastností říkáme sousedské.
+Zda se jedná o jediné polyedry s touto vlastností, je dosud otevřená otázka. Z úpravy rovnice pro Eulerovu charakteristiku vychází, že takový polyedr by měl mít alespoň 12 stěn a 6 děr. 
+Cílem práce je prozkoumat možnost využití evolučních algoritmů jako výpočetního nástroje pro hledání geometrických realizací sousedských polyedrů. Práce se zaměří i na relaxace tohoto problému, jako je například hledání realizace s co nejmenším počtem sebeprůniků.

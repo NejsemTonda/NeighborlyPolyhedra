@@ -1,0 +1,10 @@
+Literatura
+
+[1] Szilassi, Lajos (1986), "Regular toroids" ttp://www-iri.upc.es/people/ros/StructuralTopology/ST13/st13-06-a3-ocr.pdf
+[2] Arseneva, Elena; Kleist, Linda; Klemz, Boris; Löffler, Maarten; Schulz, André; Vogtenhuber, Birgit; Wolff, Alexander (2024), "Adjacency Graphs of Polyhedral Surfaces", https://doi.org/10.1007%2FS00454-023-00537-6
+[3] Grünbaum, Branko; Szilassi, Lajos (2009), "Geometric realizations of special toroidal complexes", https://doi.org/10.11575%2Fcdm.v4i1.61986
+[4] Amos Altshuler , Jürgen Bokowski , Peter Schuchert; "Neighborly 2-Manifolds with 12 Vertices"; https://www.sciencedirect.com/science/article/pii/S0097316596900692
+[5] Lars Schewe ;"Non-Realizable Minimal Vertex Triangulations of Surfaces: Showing Non-Realizability using Oriented Matroids and Satisfiability Solvers"; https://arxiv.org/abs/0801.2582 
+[6] Hornby, Gregory S.; Al Globus; Derek S. Linden; Jason D. Lohn (September 2006). "Automated antenna design with evolutionary algorithms"; http://alglobus.net/NASAwork/papers/Space2006Antenna.pdf
+[7] A.E. Eiben, J.E. Smith; "Introduction to Evolutionary Computing (2nd ed). Springer (2015)";  https://link.springer.com/book/10.1007/978-3-662-44874-8
+

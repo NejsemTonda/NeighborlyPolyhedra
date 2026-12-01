@@ -1,0 +1,85 @@
+%%% Vyplňte prosím základní údaje o závěrečné práci (odstraňte \xxx{...}).
+%%% Automaticky se pak vloží na všechna místa, kde jsou potřeba.
+
+% Druh práce:
+%	"bc" pro bakalářskou
+%	"mgr" pro diplomovou
+%	"phd" pro disertační
+%	"rig" pro rigorozní
+\def\ThesisType{mgr}
+
+% Název práce v jazyce práce (přesně podle zadání)
+\def\ThesisTitle{Hledání stěnově-sousedských mnohostěnů pomocí evolučních algoritmů}
+
+% Název práce v angličtině
+\def\ThesisTitleEN{Search for face-neighborly polyhedra with evolutionary algorithms}
+
+% Jméno autora (vy)
+\def\ThesisAuthor{Bc. Václav Krňák}
+
+% Rok odevzdání
+\def\YearSubmitted{2027}
+
+% Název katedry nebo ústavu, kde byla práce oficiálně zadána
+% (dle Organizační struktury MFF UK:
+% https://www.mff.cuni.cz/cs/fakulta/organizacni-struktura,
+% případně plný název pracoviště mimo MFF)
+\def\Department{Katedra teoretické informatiky a matematické logiky }
+\def\DepartmentEN{Department of Theoretical Computer Science and Mathematical Logic}
+
+% Jedná se o katedru (department) nebo o ústav (institute)?
+\def\DeptType{Katedra}
+\def\DeptTypeEN{Department}
+
+% Vedoucí práce: Jméno a příjmení s~tituly
+\def\Supervisor{Mgr. Roman Neruda, CSc.}
+
+% Pracoviště vedoucího (opět dle Organizační struktury MFF)
+\def\SupervisorsDepartment{Katedra teoretické informatiky a matematické logiky }
+\def\SupervisorsDepartmentEN{Department of Theoretical Computer Science and Mathematical Logic}
+
+% Studijní program (kromě rigorozních prací)
+\def\StudyProgramme{Informatika - Umělá inteligence}
+
+% Nepovinné poděkování (vedoucímu práce, konzultantovi, tomu, kdo
+% vám nosil pizzu a vařil čaj apod.)
+\def\Dedication{
+Děkujuuuu
+}
+
+% Abstrakt (doporučený rozsah cca 80-200 slov; nejedná se o zadání práce)
+\def\Abstract{
+Čtyřstěn a Szilassiho polyedr jsou polyedry, které nemají žádné sebeprůniky a zároveň každá jejich stěna sdílí hranu s každou jinou stěnou. Polyedry s takovou vlastností nazvěme stěnově-sousedské. Zda se jedná o jediné polyedry s touto vlastností, je dosud otevřená otázka. Z úpravy rovnice pro Eulerovu charakteristiku vychází, že pokud takový polyedr existuje, měl by mít alespoň 12 stěn a 6 děr.
+Cílem práce je prozkoumat možnost využití optimalizačních evolučních algoritmů jako výpočetního nástroje pro hledání geometrických realizací sousedských polyedrů. Práce se zaměří i na relaxace tohoto problému, jako je například hledání realizace s co nejmenším počtem sebeprůniků.
+}
+
+% Anglická verze abstraktu
+\def\AbstractEN{
+Čtyřstěn a Szilassiho polyedr jsou polyedry, které nemají žádné sebeprůniky a zároveň každá jejich stěna sdílí hranu s každou jinou stěnou. Polyedry s takovou vlastností nazvěme stěnově-sousedské. Zda se jedná o jediné polyedry s touto vlastností, je dosud otevřená otázka. Z úpravy rovnice pro Eulerovu charakteristiku vychází, že pokud takový polyedr existuje, měl by mít alespoň 12 stěn a 6 děr.
+Cílem práce je prozkoumat možnost využití optimalizačních evolučních algoritmů jako výpočetního nástroje pro hledání geometrických realizací sousedských polyedrů. Práce se zaměří i na relaxace tohoto problému, jako je například hledání realizace s co nejmenším počtem sebeprůniků.
+}
+
+% 3 až 5 klíčových slov (doporučeno) oddělených \sep
+% Hodí se pro nalezení práce podle tématu.
+\def\ThesisKeywords{
+Stěnově-sousedské mnohostěny|Evoluční algoritmy|Geometrická realizace|Kombinatorická geometrie|Optimalizace
+}
+
+\def\ThesisKeywordsEN{
+Face-neighborly polyhedra|Evolutionary algorithms|Geometric realization|Combinatorial geometry|Optimization
+}
+
+% Pokud některá z položek metadat obsahuje TeXové řídící sekvence, je potřeba
+% dodat i verzi v obyčejném textu, která se objeví v metadatech formátu XMP
+% zabudovaných do výstupního souboru PDF. Pokud si nejste jistí, prohlédněte si
+% vygenerovaný soubor thesis.xmpdata.
+\def\ThesisAuthorXMP{\ThesisAuthor}
+\def\ThesisTitleXMP{\ThesisTitle}
+\def\ThesisKeywordsXMP{\ThesisKeywords}
+\def\AbstractXMP{\Abstract}
+
+% Máte-li dlouhý abstrakt a nechceme se mu vejít na informační stranu,
+% můžete použít toto nastavení ke zmenšení písma informační strany.
+% (Uvažte nicméně zkrácení abstraktu, to je často lepší.)
+\def\InfoPageFont{}
+%\def\InfoPageFont{\small}  % odkomentujte pro zmenšení písma

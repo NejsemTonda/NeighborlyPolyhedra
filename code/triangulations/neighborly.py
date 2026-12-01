@@ -1,0 +1,180 @@
+#!/usr/bin/python3
+"""Enumerate orientable neighborly triangulations (triangular embeddings of K_n).
+
+Each result is a sorted list of triangles (a, b, c) with a < b < c, in the same
+form as the lines of topologies.txt. Only orientable surfaces are produced,
+since only those can be realized as polyhedra in R^3.
+
+
+
+"""
+import itertools
+import random
+import sys
+
+DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz"
+
+# Known numbers of non-isomorphic orientable neighborly triangulations (n=12: Altshuler,
+# Bokowski, Schuchert 1996). No complete count is known for n >= 15.
+KNOWN_COUNTS = {4: 1, 7: 1, 12: 59}
+
+
+def neighborly_triangulations(n, up_to_isomorphism=True, seed=None):
+    """Yield every orientable neighborly triangulation on n vertices.
+
+    Vertex 0's link is fixed to the cycle 1-2-...-(n-1); every neighborly
+    triangulation can be relabeled that way, so nothing is lost. With
+    up_to_isomorphism=True each class (relabeling or mirror image) is yielded once,
+    in canonical form; duplicates are filtered on the go. A seed randomizes the
+    branch order, so different seeds explore different parts of the search.
+    If the count for n is in KNOWN_COUNTS, the generator stops as soon as all are
+    found instead of exhausting the search tree (which takes far longer).
+    """
+    rng = random.Random(seed) if seed is not None else None
+    seen = set()
+    if n < 4 or (n - 3) * (n - 4) % 12:
+        raise ValueError(f"no neighborly triangulation exists for n={n}")
+
+    cnt = [[0] * n for _ in range(n)]        # cnt[a][b]: triangles on edge ab
+    third = [[[] for _ in range(n)] for _ in range(n)]  # third vertices on edge ab
+    used = [[False] * n for _ in range(n)]   # oriented edge a->b already used
+    tris = []
+    open_edges = set()                       # edges with exactly one triangle
+
+    def closes_bad_cycle(a, b, c):
+        # Adding edge b-c to link(a): fine unless it closes a cycle shorter than n-1.
+        prev, cur, length = None, b, 0
+        while True:
+            nxt = [x for x in third[a][cur] if x != prev]
+            if not nxt:
+                return False
+            prev, cur, length = cur, nxt[0], length + 1
+            if cur == c:
+                return length + 1 != n - 1
+
+    def add(a, b, c):  # oriented triangle a->b->c
+        tris.append((a, b, c))
+        for x, y, z in ((a, b, c), (b, c, a), (c, a, b)):
+            used[x][y] = True
+            third[x][y].append(z)
+            third[y][x].append(z)
+            cnt[x][y] += 1
+            cnt[y][x] = cnt[x][y]
+            e = (min(x, y), max(x, y))
+            (open_edges.add if cnt[x][y] == 1 else open_edges.discard)(e)
+
+    def remove():
+        a, b, c = tris.pop()
+        for x, y, _ in ((a, b, c), (b, c, a), (c, a, b)):
+            used[x][y] = False
+            third[x][y].pop()
+            third[y][x].pop()
+            cnt[x][y] -= 1
+            cnt[y][x] = cnt[x][y]
+            e = (min(x, y), max(x, y))
+            (open_edges.add if cnt[x][y] == 1 else open_edges.discard)(e)
+
+    def candidates(u, v):
+        if not used[u][v]:
+            u, v = v, u          # existing triangle uses u->v, new one must use v->u
+        out = []
+        for w in range(n):
+            if w in (u, v) or cnt[u][w] == 2 or cnt[v][w] == 2:
+                continue
+            if used[u][w] or used[w][v]:   # new triangle v->u->w keeps orientation
+                continue
+            if (closes_bad_cycle(u, v, w) or closes_bad_cycle(v, u, w)
+                    or closes_bad_cycle(w, u, v)):
+                continue
+            out.append((v, u, w))
+        return out
+
+    def search():
+        if not open_edges:
+            # Every link closed into a full (n-1)-cycle, so the surface is neighborly.
+            result = sorted(tuple(sorted(t)) for t in tris)
+            if up_to_isomorphism:
+                result = canonical_form(result, n)
+                if tuple(result) in seen:
+                    return
+                seen.add(tuple(result))
+            yield result
+            return
+        best = None
+        edges = list(open_edges)
+        if rng:
+            rng.shuffle(edges)   # random tie-break among equally constrained edges
+        for e in edges:          # branch on the most constrained open edge
+            c = candidates(*e)
+            if best is None or len(c) < len(best):
+                best = c
+                if not c:
+                    return
+        assert best is not None
+        if rng:
+            rng.shuffle(best)
+        for t in best:
+            add(*t)
+            yield from search()
+            remove()
+
+    for i in range(1, n):
+        add(0, i, i % (n - 1) + 1)
+    limit = KNOWN_COUNTS.get(n) if up_to_isomorphism else None
+    yield from itertools.islice(search(), limit)
+
+
+def sample_triangulations(n, seed=0):
+    """Endless stream of distinct triangulations, each from a fresh randomized search.
+
+    Restarting per result spreads the sample over the whole search space instead of
+    yielding near-identical neighbours from one branch.
+    """
+    rng = random.Random(seed)
+    seen = set()
+    while True:
+        t = next(neighborly_triangulations(n, up_to_isomorphism=False, seed=rng.getrandbits(32)))
+        c = tuple(canonical_form(t, n))
+        if c not in seen:
+            seen.add(c)
+            yield list(c)
+
+
+def canonical_form(tris, n):
+    """Smallest sorted triangle list over relabelings that make some vertex's link 1..n-1."""
+    third = [[[] for _ in range(n)] for _ in range(n)]
+    for t in tris:
+        for x, y, z in ((t[0], t[1], t[2]), (t[1], t[2], t[0]), (t[2], t[0], t[1])):
+            third[x][y].append(z)
+            third[y][x].append(z)
+    best = None
+    for v in range(n):
+        for s in range(n):
+            if s == v:
+                continue
+            for first in third[v][s]:        # two directions around the link
+                order = [v, s]
+                prev, cur = s, first
+                while cur != s:
+                    order.append(cur)
+                    prev, cur = cur, next(x for x in third[v][cur] if x != prev)
+                label = {old: new for new, old in enumerate(order)}
+                form = sorted(tuple(sorted(label[x] for x in t)) for t in tris)
+                if best is None or form < best:
+                    best = form
+    assert best is not None
+    return best
+
+
+def to_line(tris, name="no.01"):
+    """Format like a topologies.txt line (vertex labels 0-9, a, b, ...)."""
+    return name + " " + " ".join("".join(DIGITS[x] for x in t) for t in tris)
+
+
+if __name__ == "__main__":
+    #assert sum(1 for _ in neighborly_triangulations(4)) == 1
+    #assert sum(1 for _ in neighborly_triangulations(7)) == 1
+    #assert sum(1 for _ in neighborly_triangulations(12)) == 59
+    n = int(sys.argv[1]) if len(sys.argv) > 1 else 7
+    for i, result in enumerate(neighborly_triangulations(n), 1):
+        print(" ".join("".join(DIGITS[x] for x in t) for t in result))

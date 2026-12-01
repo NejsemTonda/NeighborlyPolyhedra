@@ -1,0 +1,37 @@
+MFF má jen jedno závazné pravidlo k AI v závěrečných pracích. Zbytek pochází z celouniverzitního doporučení UK, které samo o sobě závazné není.
+
+1. MFF: Opatření děkana č. 26/2023 (závazné)
+
+Opatření platí od 1. 1. 2024 a upravuje evidenci, odevzdávání a zveřejňování závěrečných prací. K AI obsahuje jedinou větu, v čl. 4 odst. 1:
+
+„Pasáže, k jejichž přípravě byly použity nástroje umělé inteligence, musejí být řádně označeny."
+
+V opatření není povinné prohlášení ani seznam povolených a zakázaných použití. Sankce za AI tam samostatně uvedená není, ale plagiát nebo rozsáhlé doslovné převzetí může vést k disciplinárnímu řízení. Opatření je pořád platné. Má dva dodatky (č. 10/2025 a č. 1/2026), které se podle popisu na stránce týkají počtu tištěných výtisků a termínů posudků. Samotné dodatky jsem nečetl. V seznamu opatření děkana za roky 2024–2026 jiný předpis k AI není.
+
+2. UK: Doporučení o generativní AI v závěrečných pracích (doporučující)
+
+Stránka byla naposledy změněna 2. 6. 2026. Fakulty si podle ní můžou samy určit, jakou míru použití AI povolí. Hlavní body:
+
+- Odpovědnost: za odevzdanou práci vždy plně odpovídá student.
+- Prohlášení o užití generativní AI: má ho obsahovat každá práce. Popisuje, jak, v jakém rozsahu a k jakému účelu jsi AI použil. UK k tomu má generátor prohlášení.
+- Citace: AI použitá jako nástroj se uvádí jen v prohlášení. AI použitá jako zdroj dat se cituje podle zvolené citační normy.
+- Tři stupně použití:
+  a. Bez konzultace, stačí prohlášení. Příklad: gramatická oprava jednotlivých slov nebo úseků.
+  b. Je třeba probrat s vedoucím.
+  c. Doporučuje se zcela zakázat. Příklady: vygenerování celé práce, vygenerování úvodu a závěru.
+- Data: do AI se nesmí vkládat osobní, citlivá ani chráněná data. Výjimkou jsou schválené nástroje, třeba MS Copilot přihlášený univerzitním účtem.
+- Následky: nepřiznané použití AI může vést k negativnímu hodnocení obhajoby, k disciplinárnímu řízení nebo k řízení o neplatnosti státní zkoušky.
+
+Co z toho plyne pro tebe
+
+- Pasáže, na kterých se podílela AI, v textu označ. To vyžaduje MFF.
+- Do práce přidej prohlášení o užití AI. Podle MFF to striktně povinné není, ale UK to doporučuje a nic tě to nestojí.
+- S vedoucím se dohodni, co je v pořádku. Týká se to hlavně generování kódu a přepisování textu (stupeň 2).
+
+Sources:
+- MFF – Opatření děkana č. 26/2023 (https://www.mff.cuni.cz/cs/vnitrni-zalezitosti/predpisy/opatreni-dekana/opatreni-dekana-c-26-2023)
+- MFF – seznam opatření děkana (https://www.mff.cuni.cz/vnitro/dekan)
+- UK – Doporučení o generativní AI v závěrečných pracích (https://ai.cuni.cz/AI-81.html)
+- UK – citování AI (PDF) (https://ai.cuni.cz/AI-83-version1.pdf)
+
+Nečetl jsem text obou dodatků k 26/2023, generátor prohlášení ani to, jestli má tvoje katedra nebo ústav vlastní pravidla. To nejrychleji ověříš u vedoucího.
