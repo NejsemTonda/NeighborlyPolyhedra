@@ -1,0 +1,43 @@
+"""Load a neighborly triangulation and derive the polyhedron's combinatorics from it."""
+from itertools import islice
+from pathlib import Path
+
+from triangulations.neighborly import neighborly_triangulations
+
+CACHE_DIR = Path(__file__).parent / "triangulations"
+
+
+def load_triangulation(n, index=0, cached=False):
+    """Return the index-th triangulation of K_n as a list of (a, b, c) triples."""
+    path = CACHE_DIR / f"trian{n}.txt"
+    if cached and path.exists():
+        line = path.read_text().splitlines()[index]
+        return [tuple(int(c, 36) for c in t) for t in line.split()]
+    tris = next(islice(neighborly_triangulations(n), index, None), None)
+    if tris is None:
+        raise IndexError(f"triangulation {index} for n={n} does not exist")
+    return tris
+
+
+def polyhedron(tris, n):
+    """Faces and edges of the polyhedron dual to the triangulation.
+
+    Polyhedron vertex k is triangle k (where its three planes meet). Face i is the
+    cycle of triangles around triangulation vertex i. Edge (k, l) joins the two
+    triangles that share a triangulation edge.
+    """
+    faces = []
+    for i in range(n):
+        around = {k: [v for v in t if v != i] for k, t in enumerate(tris) if i in t}
+        start = next(iter(around))
+        cycle, v = [start], around[start][1]
+        while True:  # walk the link of i: next triangle shares link vertex v
+            k = next(k for k, e in around.items() if v in e and k != cycle[-1])
+            if k == start:
+                break
+            cycle.append(k)
+            a, b = around[k]
+            v = b if a == v else a
+        faces.append(cycle)
+    edges = {tuple(sorted((f[j], f[j - 1]))) for f in faces for j in range(len(f))}
+    return faces, sorted(edges)
