@@ -3,8 +3,8 @@ from os import PathLike
 
 import numpy as np
 
-from geometry import Array
-from topology import Face
+from polyhedra.geometry import Array
+from polyhedra.topology import Face
 
 
 def save_obj(path: str | PathLike[str], verts: Array, faces: list[Face]) -> None:

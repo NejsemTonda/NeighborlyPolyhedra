@@ -1,9 +1,9 @@
-"""Run: python3 -m pytest test_defects.py (or python3 test_defects.py)."""
+"""Run from code/: python3 -m pytest tests (or python3 -m tests.test_defects)."""
 import numpy as np
 
-from defects import count_crossings, count_intersections
-from geometry import random_planes, vertices
-from topology import load_triangulation, polyhedron
+from polyhedra.defects import count_crossings, count_intersections
+from polyhedra.geometry import random_planes, vertices
+from polyhedra.topology import load_triangulation, polyhedron
 
 
 def test_tetrahedron_has_no_defects() -> None:

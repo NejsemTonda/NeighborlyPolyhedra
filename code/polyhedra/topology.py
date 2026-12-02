@@ -4,7 +4,7 @@ from pathlib import Path
 
 from triangulations.neighborly import neighborly_triangulations
 
-CACHE_DIR = Path(__file__).parent / "triangulations"
+CACHE_DIR = Path(__file__).parent.parent / "triangulations"
 
 Triangle = tuple[int, int, int]  # three faces meeting at one polyhedron vertex
 Face = list[int]                 # polyhedron vertex indices in cyclic order
@@ -43,5 +43,9 @@ def polyhedron(tris: list[Triangle], n: int) -> tuple[list[Face], list[Edge]]:
             a, b = around[k]
             v = b if a == v else a
         faces.append(cycle)
-    edges = {(min(f[j], f[j - 1]), max(f[j], f[j - 1])) for f in faces for j in range(len(f))}
-    return faces, sorted(edges)
+    return faces, edges_of(faces)
+
+
+def edges_of(faces: list[Face]) -> list[Edge]:
+    """All polygon sides of the faces, each once."""
+    return sorted({(min(f[j], f[j - 1]), max(f[j], f[j - 1])) for f in faces for j in range(len(f))})

@@ -1,8 +1,8 @@
 """Count crossings (a face polygon crossing itself) and intersections (an edge piercing a face)."""
 import numpy as np
 
-from geometry import Array, project
-from topology import Edge, Face
+from polyhedra.geometry import Array, project
+from polyhedra.topology import Edge, Face
 
 
 def _segments_cross(a: Array, b: Array, c: Array, d: Array, eps: float = 1e-3) -> bool:
