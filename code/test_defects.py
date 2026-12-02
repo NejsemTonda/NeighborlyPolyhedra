@@ -6,7 +6,7 @@ from geometry import random_planes, vertices
 from topology import load_triangulation, polyhedron
 
 
-def test_tetrahedron_has_no_defects():
+def test_tetrahedron_has_no_defects() -> None:
     tris = load_triangulation(4)
     faces, edges = polyhedron(tris, 4)
     for seed in range(50):  # any 4 generic planes bound a proper tetrahedron
@@ -16,7 +16,7 @@ def test_tetrahedron_has_no_defects():
         assert count_intersections(verts, planes, faces, edges) == 0
 
 
-def test_combinatorics_n7():
+def test_combinatorics_n7() -> None:
     faces, edges = polyhedron(load_triangulation(7), 7)
     assert all(len(f) == 6 for f in faces) and len(edges) == 21
 

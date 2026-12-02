@@ -6,27 +6,31 @@ from triangulations.neighborly import neighborly_triangulations
 
 CACHE_DIR = Path(__file__).parent / "triangulations"
 
+Triangle = tuple[int, int, int]  # three faces meeting at one polyhedron vertex
+Face = list[int]                 # polyhedron vertex indices in cyclic order
+Edge = tuple[int, int]           # polyhedron vertex indices, smaller first
 
-def load_triangulation(n, index=0, cached=False):
+
+def load_triangulation(n: int, index: int = 0, cached: bool = False) -> list[Triangle]:
     """Return the index-th triangulation of K_n as a list of (a, b, c) triples."""
     path = CACHE_DIR / f"trian{n}.txt"
     if cached and path.exists():
         line = path.read_text().splitlines()[index]
-        return [tuple(int(c, 36) for c in t) for t in line.split()]
+        return [(int(t[0], 36), int(t[1], 36), int(t[2], 36)) for t in line.split()]
     tris = next(islice(neighborly_triangulations(n), index, None), None)
     if tris is None:
         raise IndexError(f"triangulation {index} for n={n} does not exist")
-    return tris
+    return [(a, b, c) for a, b, c in tris]
 
 
-def polyhedron(tris, n):
+def polyhedron(tris: list[Triangle], n: int) -> tuple[list[Face], list[Edge]]:
     """Faces and edges of the polyhedron dual to the triangulation.
 
     Polyhedron vertex k is triangle k (where its three planes meet). Face i is the
     cycle of triangles around triangulation vertex i. Edge (k, l) joins the two
     triangles that share a triangulation edge.
     """
-    faces = []
+    faces: list[Face] = []
     for i in range(n):
         around = {k: [v for v in t if v != i] for k, t in enumerate(tris) if i in t}
         start = next(iter(around))
@@ -39,5 +43,5 @@ def polyhedron(tris, n):
             a, b = around[k]
             v = b if a == v else a
         faces.append(cycle)
-    edges = {tuple(sorted((f[j], f[j - 1]))) for f in faces for j in range(len(f))}
+    edges = {(min(f[j], f[j - 1]), max(f[j], f[j - 1])) for f in faces for j in range(len(f))}
     return faces, sorted(edges)

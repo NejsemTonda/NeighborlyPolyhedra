@@ -17,7 +17,7 @@ parser.add_argument("--seed", type=int, default=42)
 parser.add_argument("-s", "--save", metavar="FILE.obj", help="write the polyhedron to an OBJ file")
 parser.add_argument("-d", "--display", action="store_true", help="open an interactive 3D view")
 
-def main(args):
+def main(args: argparse.Namespace):
     tris = load_triangulation(args.n, args.topology, args.cached)
     faces, edges = polyhedron(tris, args.n)
     planes = random_planes(args.n, np.random.default_rng(args.seed))

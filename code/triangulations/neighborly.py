@@ -9,6 +9,7 @@ since only those can be realized as polyhedra in R^3.
 
 """
 import itertools
+from collections.abc import Iterator, Sequence
 import random
 import sys
 
@@ -19,7 +20,8 @@ DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz"
 KNOWN_COUNTS = {4: 1, 7: 1, 12: 59}
 
 
-def neighborly_triangulations(n, up_to_isomorphism=True, seed=None):
+def neighborly_triangulations(n: int, up_to_isomorphism: bool = True,
+                              seed: int | None = None) -> Iterator[list[tuple[int, ...]]]:
     """Yield every orientable neighborly triangulation on n vertices.
 
     Vertex 0's link is fixed to the cycle 1-2-...-(n-1); every neighborly
@@ -31,17 +33,17 @@ def neighborly_triangulations(n, up_to_isomorphism=True, seed=None):
     found instead of exhausting the search tree (which takes far longer).
     """
     rng = random.Random(seed) if seed is not None else None
-    seen = set()
+    seen: set[tuple[tuple[int, ...], ...]] = set()
     if n < 4 or (n - 3) * (n - 4) % 12:
         raise ValueError(f"no neighborly triangulation exists for n={n}")
 
     cnt = [[0] * n for _ in range(n)]        # cnt[a][b]: triangles on edge ab
-    third = [[[] for _ in range(n)] for _ in range(n)]  # third vertices on edge ab
+    third: list[list[list[int]]] = [[[] for _ in range(n)] for _ in range(n)]  # third vertices on edge ab
     used = [[False] * n for _ in range(n)]   # oriented edge a->b already used
-    tris = []
-    open_edges = set()                       # edges with exactly one triangle
+    tris: list[tuple[int, int, int]] = []
+    open_edges: set[tuple[int, int]] = set()                       # edges with exactly one triangle
 
-    def closes_bad_cycle(a, b, c):
+    def closes_bad_cycle(a: int, b: int, c: int) -> bool:
         # Adding edge b-c to link(a): fine unless it closes a cycle shorter than n-1.
         prev, cur, length = None, b, 0
         while True:
@@ -52,7 +54,7 @@ def neighborly_triangulations(n, up_to_isomorphism=True, seed=None):
             if cur == c:
                 return length + 1 != n - 1
 
-    def add(a, b, c):  # oriented triangle a->b->c
+    def add(a: int, b: int, c: int) -> None:  # oriented triangle a->b->c
         tris.append((a, b, c))
         for x, y, z in ((a, b, c), (b, c, a), (c, a, b)):
             used[x][y] = True
@@ -63,7 +65,7 @@ def neighborly_triangulations(n, up_to_isomorphism=True, seed=None):
             e = (min(x, y), max(x, y))
             (open_edges.add if cnt[x][y] == 1 else open_edges.discard)(e)
 
-    def remove():
+    def remove() -> None:
         a, b, c = tris.pop()
         for x, y, _ in ((a, b, c), (b, c, a), (c, a, b)):
             used[x][y] = False
@@ -74,10 +76,10 @@ def neighborly_triangulations(n, up_to_isomorphism=True, seed=None):
             e = (min(x, y), max(x, y))
             (open_edges.add if cnt[x][y] == 1 else open_edges.discard)(e)
 
-    def candidates(u, v):
+    def candidates(u: int, v: int) -> list[tuple[int, int, int]]:
         if not used[u][v]:
             u, v = v, u          # existing triangle uses u->v, new one must use v->u
-        out = []
+        out: list[tuple[int, int, int]] = []
         for w in range(n):
             if w in (u, v) or cnt[u][w] == 2 or cnt[v][w] == 2:
                 continue
@@ -89,7 +91,7 @@ def neighborly_triangulations(n, up_to_isomorphism=True, seed=None):
             out.append((v, u, w))
         return out
 
-    def search():
+    def search() -> Iterator[list[tuple[int, ...]]]:
         if not open_edges:
             # Every link closed into a full (n-1)-cycle, so the surface is neighborly.
             result = sorted(tuple(sorted(t)) for t in tris)
@@ -100,7 +102,7 @@ def neighborly_triangulations(n, up_to_isomorphism=True, seed=None):
                 seen.add(tuple(result))
             yield result
             return
-        best = None
+        best: list[tuple[int, int, int]] | None = None
         edges = list(open_edges)
         if rng:
             rng.shuffle(edges)   # random tie-break among equally constrained edges
@@ -124,14 +126,14 @@ def neighborly_triangulations(n, up_to_isomorphism=True, seed=None):
     yield from itertools.islice(search(), limit)
 
 
-def sample_triangulations(n, seed=0):
+def sample_triangulations(n: int, seed: int = 0) -> Iterator[list[tuple[int, ...]]]:
     """Endless stream of distinct triangulations, each from a fresh randomized search.
 
     Restarting per result spreads the sample over the whole search space instead of
     yielding near-identical neighbours from one branch.
     """
     rng = random.Random(seed)
-    seen = set()
+    seen: set[tuple[tuple[int, ...], ...]] = set()
     while True:
         t = next(neighborly_triangulations(n, up_to_isomorphism=False, seed=rng.getrandbits(32)))
         c = tuple(canonical_form(t, n))
@@ -140,14 +142,14 @@ def sample_triangulations(n, seed=0):
             yield list(c)
 
 
-def canonical_form(tris, n):
+def canonical_form(tris: Sequence[Sequence[int]], n: int) -> list[tuple[int, ...]]:
     """Smallest sorted triangle list over relabelings that make some vertex's link 1..n-1."""
-    third = [[[] for _ in range(n)] for _ in range(n)]
+    third: list[list[list[int]]] = [[[] for _ in range(n)] for _ in range(n)]
     for t in tris:
         for x, y, z in ((t[0], t[1], t[2]), (t[1], t[2], t[0]), (t[2], t[0], t[1])):
             third[x][y].append(z)
             third[y][x].append(z)
-    best = None
+    best: list[tuple[int, ...]] | None = None
     for v in range(n):
         for s in range(n):
             if s == v:
@@ -166,7 +168,7 @@ def canonical_form(tris, n):
     return best
 
 
-def to_line(tris, name="no.01"):
+def to_line(tris: Sequence[Sequence[int]], name: str = "no.01") -> str:
     """Format like a topologies.txt line (vertex labels 0-9, a, b, ...)."""
     return name + " " + " ".join("".join(DIGITS[x] for x in t) for t in tris)
 

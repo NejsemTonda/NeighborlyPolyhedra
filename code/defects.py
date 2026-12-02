@@ -1,21 +1,22 @@
 """Count crossings (a face polygon crossing itself) and intersections (an edge piercing a face)."""
 import numpy as np
 
-from geometry import project
+from geometry import Array, project
+from topology import Edge, Face
 
 
-def _segments_cross(a, b, c, d, eps=1e-3):
+def _segments_cross(a: Array, b: Array, c: Array, d: Array, eps: float = 1e-3) -> bool:
     """Like the reference repo: near-touching segments (within eps) count as crossing."""
     da, db, ba = b - a, c - d, c - a
     det = da[0] * db[1] - da[1] * db[0]
     if det * det < 1e-10:  # parallel: crossing if the lines nearly coincide
-        return np.sum((ba - da * (ba @ da / (da @ da))) ** 2) < eps
+        return bool(np.sum((ba - da * (ba @ da / (da @ da))) ** 2) < eps)
     t = (db[1] * ba[0] - db[0] * ba[1]) / det
     s = (da[0] * ba[1] - da[1] * ba[0]) / det
-    return -eps < t < 1 + eps and -eps < s < 1 + eps
+    return bool(-eps < t < 1 + eps and -eps < s < 1 + eps)
 
 
-def _edge_hit(p, poly, tol=1e-3, corner=3e-3):
+def _edge_hit(p: Array, poly: Array, tol: float = 1e-3, corner: float = 3e-3) -> int | None:
     """Index j if p lies on edge (j, j+1) of poly away from its corners, else None."""
     for j, (a, b) in enumerate(zip(poly, np.roll(poly, -1, axis=0))):
         t = np.clip((p - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)
@@ -25,7 +26,7 @@ def _edge_hit(p, poly, tol=1e-3, corner=3e-3):
     return None
 
 
-def _inside(p, poly):
+def _inside(p: Array, poly: Array) -> bool:
     """Even-odd rule, so it also works for self-crossing polygons."""
     inside = False
     for (x1, y1), (x2, y2) in zip(poly, list(poly[1:]) + [poly[0]]):
@@ -34,7 +35,7 @@ def _inside(p, poly):
     return inside
 
 
-def count_crossings(verts, planes, faces):
+def count_crossings(verts: Array, planes: Array, faces: list[Face]) -> int:
     total = 0
     for normal, face in zip(planes, faces):
         p = project(verts[face], normal)
@@ -47,7 +48,7 @@ def count_crossings(verts, planes, faces):
     return total
 
 
-def count_intersections(verts, planes, faces, edges):
+def count_intersections(verts: Array, planes: Array, faces: list[Face], edges: list[Edge]) -> int:
     """Edges piercing a face. A hit on the face's boundary counts too (too close),
     unless both edges lie in one other face: then it is that face's crossing."""
     face_sets = [set(f) for f in faces]

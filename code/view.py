@@ -6,10 +6,12 @@ import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
 from defects import count_crossings, count_intersections
+from geometry import Array
 from objfile import load_obj
+from topology import Face
 
 
-def show(verts, faces, title=""):
+def show(verts: Array, faces: list[Face], title: str = "") -> None:
     ax = plt.figure().add_subplot(projection="3d")
     cmap = plt.get_cmap("tab20")
     ax.add_collection3d(Poly3DCollection(
@@ -24,7 +26,7 @@ def show(verts, faces, title=""):
 
 if __name__ == "__main__":
     verts, faces, planes = load_obj(sys.argv[1])
-    edges = sorted({tuple(sorted((f[j], f[j - 1]))) for f in faces for j in range(len(f))})
+    edges = sorted({(min(f[j], f[j - 1]), max(f[j], f[j - 1])) for f in faces for j in range(len(f))})
     c = count_crossings(verts, planes, faces)
     i = count_intersections(verts, planes, faces, edges)
     show(verts, faces, f"{sys.argv[1]}  crossings={c}  intersections={i}")
