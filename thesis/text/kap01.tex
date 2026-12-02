@@ -1,9 +1,296 @@
-%%% Fiktivní kapitola s ukázkami sazby
+%%% Kapitola 1: Sousedské mnohostěny
+
+%%% AI: začátek -- návrh textu vygenerovaný nástrojem Claude Opus 5.5 (2026-12-01),
+%%% určený k přepsání autorem. Fakta označená \xxx{...} je nutné ověřit.
 
 \chapter{Sousedské mnohostěny}
 
-\section{Polyedrické povrch}
+V této kapitole zavedeme pojmy, se kterými budeme v~celé práci pracovat.
+Nejprve upřesníme, co budeme rozumět mnohostěnem (polyedrem), protože
+intuitivní představa \uv{tělesa omezeného rovinnými mnohoúhelníky} je pro naše
+účely příliš vágní -- budou nás zajímat i mnohostěny s~děrami a s~nekonvexními
+stěnami. Poté definujeme sousedskost, z~Eulerova vzorce odvodíme nutné
+podmínky na počet stěn a nakonec shrneme známé výsledky.
+
+\section{Polyedrické povrchy}
+
+\subsection{Mnohoúhelníky}
+
+\begin{definice}[Mnohoúhelník]
+\emph{Jednoduchý mnohoúhelník} v~rovině je uzavřená lomená čára
+$p_1 p_2 \dots p_k p_1$ ($k \ge 3$) spolu se svým vnitřkem, kde body
+$p_1,\dots,p_k$ jsou navzájem různé, žádné dvě sousední úsečky neleží na
+jedné přímce a libovolné dvě úsečky mají společný nejvýše koncový bod.
+Body $p_i$ nazýváme \emph{rohy} a úsečky $p_ip_{i+1}$ \emph{strany}
+mnohoúhelníku. \emph{Mnohoúhelníkem v~prostoru} $\R^3$ rozumíme jednoduchý
+mnohoúhelník ležící v~nějaké rovině v~$\R^3$.
+\end{definice}
+
+Podle Jordanovy věty rozděluje uzavřená lomená čára rovinu na omezený
+a neomezený kus, takže vnitřek je dobře definován a mnohoúhelník je
+homeomorfní s~kruhem. Nepožadujeme konvexitu; jak uvidíme, Szilassiho
+polyedr má nekonvexní stěny.
+
+Abychom předešli záměně s~pojmy z~teorie grafů, budeme -- stejně jako
+\citet{Arseneva24} -- u~mnohoúhelníků mluvit o~\emph{rozích} a \emph{stranách}
+a slova \emph{vrchol} a \emph{hrana} si ponecháme pro grafy a pro celý
+mnohostěn.
+
+\subsection{Polyedrický povrch}
+
+Následující definice přebírá model z~\cite{Arseneva24}.
+
+\begin{definice}[Polyedrický povrch]\label{def:povrch}
+\emph{Polyedrický povrch} je konečná množina $S = \{S_1, \dots, S_n\}$
+mnohoúhelníků v~$\R^3$ taková, že pro libovolné navzájem různé indexy
+$i, j, k$ platí:
+\begin{enumerate}
+\item relativní vnitřky $S_i$ a $S_j$ jsou disjunktní;
+\item je-li $S_i \cap S_j \neq \emptyset$, pak je $S_i \cap S_j$ buď jediný
+      roh, nebo celá strana obou mnohoúhelníků;
+\item je-li $S_i \cap S_j \cap S_k \neq \emptyset$, pak je to jediný roh
+      (tj.~stranu sdílejí nejvýše dva mnohoúhelníky).
+\end{enumerate}
+\end{definice}
+
+Podmínky 1 a 2 vyjadřují, že povrch \emph{nemá sebeprůniky}: dvě stěny se
+smějí dotýkat jen v~rohu nebo podél celé strany, nikdy se neprotínají ani
+nepronikají. Právě tyto podmínky budeme později relaxovat
+(kapitola~\ref{???}\xxx{doplnit odkaz}).
+
+Grünbaum a Szilassi~\cite{GrunbaumSzilassi09} používají pro takové objekty
+termín \emph{akoptický} (z~řeckého \uv{neprotínající se}): průnik libovolných
+dvou stěn je buď prázdný, nebo je každá jeho komponenta vrcholem či hranou obou
+stěn.\footnote{Jejich definice je o~něco volnější: dvě stěny se mohou dotýkat
+ve více komponentách (tzv.~\emph{overarching faces}), což definice~\ref{def:povrch}
+nepřipouští.\xxx{Rozhodnout, kterou variantu v~práci použít; pro sousedské mnohostěny
+s~minimálním rodem to nehraje roli, viz tvrzení~\ref{tvrz:rod}.}}
+
+Nás budou zajímat jen povrchy bez okraje.
+
+\begin{definice}[Mnohostěn]\label{def:mnohosten}
+Polyedrický povrch $S$ nazveme \emph{uzavřeným}, pokud
+\begin{enumerate}
+\item každou stranu každého mnohoúhelníku sdílí právě dva mnohoúhelníky a
+\item mnohoúhelníky obsahující daný roh $v$ tvoří cyklus
+      $S_{i_1}, S_{i_2}, \dots, S_{i_d}$, ve kterém každé dva po sobě jdoucí
+      (včetně $S_{i_d}$ a $S_{i_1}$) sdílejí stranu vycházející z~$v$.
+\end{enumerate}
+Uzavřený polyedrický povrch nazýváme \emph{mnohostěnem} (\emph{polyedrem}),
+jeho mnohoúhelníky \emph{stěnami}, sdílené strany \emph{hranami} a rohy
+\emph{vrcholy} mnohostěnu. Počet stěn obsahujících vrchol $v$ (tj.~$d$ výše)
+je \emph{stupeň} vrcholu.
+\end{definice}
+
+Druhá podmínka pochází od Szilassiho~\cite{Szilassi86} (tzv.~\emph{ordinary
+polyhedron}) a zaručuje, že se povrch v~okolí každého vrcholu chová jako
+kousek roviny -- vylučuje např.~dva čtyřstěny slepené jedním vrcholem. Protože
+dvě sousední stěny v~cyklu nesmějí ležet v~jedné rovině (pak by šlo o~jednu
+stěnu) a stěny se nesmějí překrývat, má každý vrchol stupeň alespoň~3.
+\xxx{Ověřit, zda zákaz koplanárních sousedních stěn explicitně požadovat
+v~definici; \cite{GrunbaumSzilassi09} jej požaduje.}
+
+Uzavřený polyedrický povrch je tedy kompaktní dvourozměrná varieta bez okraje,
+rozdělená na stěny homeomorfní s~kruhem. Podle analogie Jordanovy věty
+v~$\R^3$ ohraničuje omezené těleso~\cite{GrunbaumSzilassi09}, a je proto
+orientovatelný. \xxx{Najít citaci pro to, že každá uzavřená plocha vnořená do
+$\R^3$ je orientovatelná (např.~učebnice topologie).}
+
+\subsection{Eulerova charakteristika a rod}
+
+Klasifikační věta pro plochy říká, že každá kompaktní souvislá orientovatelná
+plocha bez okraje je homeomorfní se sférou s~$g \ge 0$ \uv{uchy}
+(ekvivalentně torem s~$g$ děrami); číslo $g$ je \emph{rod} plochy.
+\xxx{Citovat učebnici, např.~Mohar, Thomassen: Graphs on Surfaces.}
+Pro mnohostěn s~$V$ vrcholy, $E$ hranami a $F$ stěnami platí
+\emph{Eulerův vzorec}
+\begin{equation}\label{eq:euler}
+V - E + F = \chi = 2 - 2g,
+\end{equation}
+kde $\chi$ je \emph{Eulerova charakteristika} plochy. Pro mnohostěny
+homeomorfní se sférou ($g=0$, např.~konvexní mnohostěny) dostáváme známé
+$V - E + F = 2$, pro mnohostěny homeomorfní s~torem ($g=1$) pak
+$V - E + F = 0$~\cite{Szilassi86}.
+
+\subsection{Kombinatorika versus geometrie}
+
+Z~mnohostěnu můžeme zapomenout souřadnice a ponechat si jen informaci, které
+vrcholy leží na které stěně a v~jakém cyklickém pořadí. Tím dostaneme
+\emph{kombinatorický typ} mnohostěnu -- rozklad abstraktní plochy na
+mnohoúhelníky (v~literatuře \emph{mapa} nebo \emph{polyedrická mapa}).
+Opačná otázka je mnohem těžší: je dán kombinatorický typ, existuje mnohostěn
+v~$\R^3$, který jej má? Takový mnohostěn nazýváme \emph{geometrickou
+(polyedrickou) realizací} daného typu.
+
+Pro sféru je odpověď úplně známá: podle Steinitzovy věty jsou grafy
+konvexních mnohostěnů právě 3-souvislé rovinné grafy, a každá triangulace
+sféry je tedy realizovatelná~\cite{ABS96,Arseneva24}. \xxx{Citovat přímo
+Steinitze nebo Ziegler: Lectures on Polytopes.} Pro plochy vyššího rodu je
+situace výrazně složitější. Grünbaum vyslovil domněnku, že každou
+triangulaci orientovatelné plochy lze realizovat bez sebeprůniků; tu vyvrátili
+Bokowski a Guedes de Oliveira~\cite{BokowskiGuedes00}, jejichž protipříklad
+má 12~vrcholů a rod~6~\cite{Schewe08}. Právě s~touto třídou ploch se
+setkáme níže.
+
+Pro mnohostěn $P$ definujeme dva grafy:
+\begin{itemize}
+\item \emph{graf mnohostěnu} (1-skelet): vrcholy a hrany mnohostěnu;
+\item \emph{graf sousednosti} $G(P)$: vrcholy odpovídají stěnám a dvě jsou
+      spojeny hranou, pokud odpovídající stěny sdílejí hranu~\cite{Arseneva24}.
+\end{itemize}
+Graf sousednosti je \uv{duální} k~1-skeletu. Kombinatorická dualita map
+funguje na libovolné ploše: stěny se vymění za vrcholy a naopak a hrany si
+odpovídají. Geometrická dualita (polarita) však zaručeně zachovává
+realizovatelnost jen pro konvexní mnohostěny; k~nekonvexnímu mnohostěnu
+obecně žádný geometrický duál bez sebeprůniků neexistuje. \xxx{Najít zdroj pro
+toto tvrzení.} To bude důležité v~oddíle~\ref{sec:zname}.
 
 \section{Sousedskost}
 
-\section{Známé výsledky}
+\begin{definice}[Sousedský mnohostěn]
+Mnohostěn je \emph{(stěnově) sousedský}, pokud každé dvě jeho stěny sdílejí
+hranu, tj.~jeho graf sousednosti je úplný graf $K_n$, kde $n$ je počet stěn.
+Mnohostěn je \emph{vrcholově sousedský}, pokud každé dva jeho vrcholy spojuje
+hrana, tj.~jeho 1-skelet je úplný graf.
+\end{definice}
+
+Pokud nebude řečeno jinak, slovem \emph{sousedský} budeme v~této práci myslet
+stěnově sousedský, protože to je varianta ze zadání. V~literatuře
+o~triangulacích (např.~\cite{ABS96}) se naopak \uv{neighborly} používá ve
+vrcholovém smyslu, je tedy třeba dávat pozor.
+
+Čtyřstěn je sousedský v~obou smyslech. Žádný jiný konvexní mnohostěn
+sousedský není: graf sousednosti konvexního mnohostěnu je rovinný, a nemůže
+tedy obsahovat $K_5$. \xxx{Formálně: graf sousednosti konvexního mnohostěnu
+je 1-skelet duálního mnohostěnu, který je rovinný podle Steinitzovy věty.}
+Další sousedské mnohostěny proto musí mít díry.
+
+\subsection{Nutná podmínka z~Eulerova vzorce}
+
+\begin{tvrz}\label{tvrz:rod}
+Nechť $P$ je sousedský mnohostěn s~$n$ stěnami a rodem $g$. Pak
+\[
+  g \;\ge\; \frac{(n-3)(n-4)}{12},
+\]
+přičemž rovnost nastává právě tehdy, když každé dvě stěny sdílejí právě
+jednu hranu a každý vrchol má stupeň~3.
+\end{tvrz}
+
+\begin{dukaz}
+Každou hranu sdílejí právě dvě stěny a každá z~$\binom{n}{2}$ dvojic stěn
+sdílí alespoň jednu hranu, takže $E \ge \binom{n}{2}$, s~rovností právě když
+každá dvojice sdílí právě jednu hranu. Každý vrchol má stupeň alespoň~3 a
+každá hrana má dva konce, takže $2E \ge 3V$, s~rovností právě když jsou všechny
+vrcholy stupně~3. Dosazením do~\eqref{eq:euler} dostaneme
+\[
+  2 - 2g = V - E + n \le \frac{2E}{3} - E + n = n - \frac{E}{3}
+  \le n - \frac{n(n-1)}{6},
+\]
+odkud po úpravě $12g \ge n^2 - 7n + 12 = (n-3)(n-4)$.
+\end{dukaz}
+
+Případ rovnosti nazveme \emph{minimálním} (z~hlediska rodu). V~něm je
+\[
+  F = n, \qquad E = \frac{n(n-1)}{2}, \qquad V = \frac{n(n-1)}{3}, \qquad
+  g = \frac{(n-3)(n-4)}{12}.
+\]
+Má-li být $g$ celé číslo, musí $12 \mid (n-3)(n-4)$, což nastává právě pro
+$n \equiv 0, 3, 4, 7 \pmod{12}$. Dostáváme tak posloupnost kandidátů:
+
+\begin{center}
+\begin{tabular}{rrrrl}
+\toprule
+$n = F$ & $E$ & $V$ & $g$ & \\
+\midrule
+ 4 &   6 &   4 &  0 & čtyřstěn \\
+ 7 &  21 &  14 &  1 & Szilassiho polyedr \\
+12 &  66 &  44 &  6 & otevřené \\
+15 & 105 &  70 & 11 & otevřené \\
+16 & 120 &  80 & 13 & otevřené \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Toto odvození odpovídá tvrzení v~\cite{ABS96} pro vrcholově sousedské
+triangulace. Ze zadání práce přebíráme závěr, že další sousedský mnohostěn
+by měl mít alespoň 12 stěn a 6 děr.
+\xxx{Pozor: tvrzení~\ref{tvrz:rod} nevylučuje neminimální sousedské
+mnohostěny s~$5 \le n \le 11$ stěnami a vyšším rodem (s~vrcholy stupně
+$\ge 4$ nebo dvojicemi stěn sdílejícími více hran). Např.~pro $n = 8$
+dává jen $g \ge 2$. Je třeba buď najít argument/citaci, proč takové
+neexistují, nebo práci explicitně omezit na minimální případ. Konzultovat
+s~vedoucím.}
+
+\subsection{Sousedské mnohostěny a sousedské triangulace}
+
+V~minimálním případě má každý vrchol stupeň~3, takže mapa duální k~sousedskému
+mnohostěnu má jen trojúhelníkové stěny: je to triangulace plochy rodu $g$,
+ve které jsou každé dva vrcholy spojeny hranou. Takové triangulaci se říká
+\emph{sousedská triangulace} nebo \emph{triangulární vnoření grafu $K_n$}.
+Kombinatoricky jsou tedy obě varianty sousedskosti totéž: stěny sousedského
+mnohostěnu odpovídají vrcholům triangulace a jeho vrcholy (trojice stěn,
+které se v~nich potkávají) odpovídají trojúhelníkům.
+
+Kombinatorický typ minimálního sousedského mnohostěnu s~$n$ stěnami lze proto
+zadat seznamem $V = n(n-1)/3$ trojic z~množiny $\{0, \dots, n-1\}$: každá
+trojice říká, které tři stěny se potkávají v~jednom vrcholu. Pro Szilassiho
+polyedr ($n = 7$) jde např.~o~14~trojic
+$\{i, i+1, i+3\}$ a $\{i, i+2, i+3\}$ pro $i = 0, \dots, 6$ (modulo~7).
+\xxx{Ověřit na Tabulce~1 v~\cite{Szilassi86}.} Stěna $i$ je pak
+$(n-1)$-úhelník, jehož rohy jsou trojice obsahující $i$.
+
+Geometricky ovšem tato dualita nefunguje: jak jsme zmínili výše, z~realizace
+jedné varianty obecně nedostaneme realizaci druhé.
+
+\section{Známé výsledky}\label{sec:zname}
+
+\paragraph{Existence kombinatorických typů.}
+Otázka, kolik navzájem sousedících oblastí lze nakreslit na ploše rodu $g$,
+je slavný Heawoodův problém barvení map. Jeho řešení (Map Color Theorem)
+dokončili Ringel a Youngs~\cite{Ringel74}; jako důsledek plyne, že pro každé
+$n \ge 4$ s~$n \equiv 0, 3, 4, 7 \pmod{12}$ existuje orientovatelná sousedská
+triangulace s~$n$ vrcholy a rodem $(n-3)(n-4)/12$~\cite{ABS96}. Kombinatorické
+typy minimálních sousedských mnohostěnů tedy existují pro všechna přípustná
+$n$; otevřená je pouze otázka jejich geometrické realizace.
+
+\paragraph{$n = 4$ a $n = 7$.}
+Čtyřstěn je jediný kombinatorický typ pro $n=4$. Pro $n=7$ existuje jediná
+sousedská triangulace toru (tzv.~Möbiův torus)~\cite{ABS96}. Její vrcholově
+sousedskou realizaci nalezl Császár~\cite{Csaszar49}; Császárův polyedr má
+7~vrcholů, 21~hran a 14~trojúhelníkových stěn. Stěnově sousedskou realizaci,
+dnes nazývanou \emph{Szilassiho polyedr}, popsal Szilassi~\cite{Szilassi86}:
+má 7~šestiúhelníkových stěn, 14~vrcholů a 21~hran a je kombinatoricky duální
+k~Császárovu polyedru. Szilassi jej zadává rovnicemi sedmi rovin stěn
+a trojicemi rovin, jejichž průsečíky jsou vrcholy~\cite{Szilassi86} -- přesně
+tuto parametrizaci využijeme v~kapitole~\ref{???}.\xxx{odkaz}
+\xxx{Rok objevu Szilassiho polyedru (uvádí se 1977) ověřit z~primárního zdroje.}
+
+Podle \cite{Arseneva24} jsou čtyřstěn a Szilassiho polyedr jediné dva známé
+mnohostěny, ve kterých každá stěna sdílí hranu s~každou jinou, a otázka, které
+další úplné grafy lze realizovat jako grafy sousednosti uzavřených
+polyedrických povrchů, zůstává otevřená.
+
+\paragraph{$n = 12$.}
+Altshuler, Bokowski a Schuchert~\cite{ABS96} určili, že orientovatelných
+sousedských triangulací s~12~vrcholy (rodu~6) je právě 59 až na izomorfismus.
+Otázku jejich realizovatelnosti nechali otevřenou, ale ukázali, že pokud by
+vrcholově sousedská realizace existovala, měla by grupa jejích geometrických
+symetrií řád nejvýše~2.
+
+Schewe~\cite{Schewe08} převedl hledání tzv.~orientovaných matroidů na problém
+splnitelnosti (SAT) a dokázal, že \emph{žádnou} z~triangulací plochy rodu~6
+s~minimálním počtem vrcholů nelze realizovat v~$\R^3$ bez sebeprůniků.
+Vrcholově sousedský mnohostěn s~12~vrcholy tedy neexistuje.
+
+Tento výsledek se však \emph{nepřenáší} na stěnově sousedské mnohostěny:
+Schewe pracuje s~realizacemi triangulací (vrcholy jsou body, stěny
+trojúhelníky), zatímco my hledáme realizace duální mapy, kde stěny jsou
+rovinné 11-úhelníky a vrcholy jsou průsečíky trojic rovin. Kvůli chybějící
+geometrické dualitě (viz výše) jde o~jinou úlohu, která je dosud otevřená.
+
+\paragraph{Výpočetní pokusy.}
+\xxx{Doplnit: repozitář NeighborlyPolyhedra (Razorcross) -- optimalizace
+přes roviny stěn pro všech 59 typů, nejlepší nalezené řešení má 4 průniky.
+Doplnit URL a autora, ověřit čísla.} Na tyto pokusy navazuje tato práce.
+
+%%% AI: konec
