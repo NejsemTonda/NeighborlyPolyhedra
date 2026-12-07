@@ -18,11 +18,12 @@
 The original `evolution/ea.py` stalled at 1 defect on n=7 (~5 ms per evaluation, flat
 integer fitness). The changes, in order of importance:
 
-1. **Speed.** `evolution/fast.py` is a numba port of `polyhedra/defects.py` with no
+1. **Speed.** `evolution/fitness.py` is a numba port of `polyhedra/defects.py` with no
    allocations in the inner loops. `evaluate_many` evaluates a whole population in parallel:
-   ≈3 µs per evaluation for n=7 and ≈12 µs for n=12, about 1000× faster. A single call from
-   Python costs ~200 µs of numba dispatch overhead, so evaluate whole populations at once.
-2. **Continuous objective.** cost = w·(crossings + intersections) + depth. Depth measures how
+   ≈1–3 µs per evaluation for n=7 and ≈10–12 µs for n=12, about 1000× faster. A single call from
+   Python costs ~200 µs of numba dispatch overhead, so `agent.evaluate` evaluates whole
+   populations at once.
+2. **Continuous objective** (`fitness.smooth`). fitness = −(w·(crossings + intersections) + depth). Depth measures how
    far each defect is from disappearing, with the eps margins included:
    - crossing: distance of the crossing point to the end of the counted region;
    - edge piercing a face: distance to the face boundary, or of the nearer endpoint to the plane;
@@ -31,7 +32,7 @@ integer fitness). The changes, in order of importance:
 3. **CMA-ES (`pycma`) with many short restarts.** Tuning on topology 37 (10 min per setting)
    showed that short budgets (5–10k evaluations) and population 64 find 4-defect solutions
    about 3× as often as 20k evaluations with population 32.
-4. **Symmetry** (`evolution/symmetry.py`):
+4. **Symmetry** (`evolution/symmetry.py`, enforced by the `agent.Symmetric` genome):
    - finds the automorphisms of a neighborly triangulation (the link of vertex 0 contains
      every other vertex, so a map is fixed by 3 choices);
    - searches only plane sets invariant under an automorphism σ realized by an orthogonal
@@ -58,7 +59,7 @@ integer fitness). The changes, in order of importance:
   face now always counts. The hit point f∩g∩h lies exactly on the line of one of f's sides,
   so near a corner the old point-in-polygon result was decided by floating-point rounding.
   The reference repo's rule has the same issue. Worth a sentence in the thesis.
-- Tests: `tests/test_fast.py` (fast counter = `defects.py`) and `tests/test_symmetry.py`
+- Tests: `tests/test_fitness.py` (numba counter = `defects.py`) and `tests/test_symmetry.py`
   (group orders, invariance, the symmetric generator, a stored Szilassi solution,
   tetrahedral group). Run: `venv/bin/python -m pytest -q tests` from `code/`; 9 pass.
 
@@ -137,14 +138,22 @@ This matches the known fact that the Szilassi polyhedron's only symmetry is C2.
 
   1500 rounds of basin-hopping refinement did not improve 22 or 24.
 
+## Code layout
+
+- `fitness.py`: numba defect counter + depth; fitness factories `defects` and `smooth`.
+- `agent.py`: `Simple` (genome = planes) and `Symmetric` (genome = one plane per orbit).
+- `symmetry.py`: automorphisms, their realizations, `Symmetry` (genome ↔ planes), `symmetries`.
+- `ea.py`: `evolve` (generational EA with `selection`, `crossover`, `mutation`), `cma_es`,
+  and the CLI (restarts, saving, exact check).
+
 ## How to run (from `code/`)
 
 ```sh
-venv/bin/python -m evolution.search -n 7 --sym 3 -r 5 --stop     # Szilassi, C2 symmetry
-venv/bin/python -m evolution.search --repo 37 --list-sym          # symmetry classes of a topology
-venv/bin/python -m evolution.search --repo 37 --sym 1 -r 100      # n=12, order-4 symmetry
-venv/bin/python -m evolution.search --file results/n15/C2.txt -t 37 --sym 1 -r 50
-venv/bin/python -m evolution.search --repo 37 --init results/X.npy --sigma 0.1 -r 100  # refine
+venv/bin/python -m evolution.ea -n 7 --sym 3 -r 5 --stop     # Szilassi, C2 symmetry
+venv/bin/python -m evolution.ea --repo 37 --list-sym          # symmetry classes of a topology
+venv/bin/python -m evolution.ea --repo 37 --sym 1 -r 100      # n=12, order-4 symmetry
+venv/bin/python -m evolution.ea --file results/n15/C2.txt -t 37 --sym 1 -r 50
+venv/bin/python -m evolution.ea --repo 37 --init results/X.npy --sigma 0.1 -r 100  # refine
 ```
 
 - Outputs go to `results/` (gitignored): `.npy` planes and `.obj` meshes of the best
@@ -163,6 +172,7 @@ venv/bin/python -m evolution.search --repo 37 --init results/X.npy --sigma 0.1 -
   - asymmetric topologies.
 - Polishing the found solutions into nicer shapes: the found Szilassi is valid but thin.
   The reference repo's `study_sample` does this kind of polishing.
-- `ea.py` still uses the slow pure-Python fitness. It could call `fast.evaluate` instead.
+- `ea.py --algo ga` (the generational EA) now uses the same fitness. A first try found the
+  Szilassi polyhedron without symmetry (1 of 2 runs of 20k evaluations). Not compared yet.
 - Thesis angle: symmetry-constrained search, the "at most one fixed face" argument, the
   rounding issue in the defect definitions, and the exact verifier as a methodological point.

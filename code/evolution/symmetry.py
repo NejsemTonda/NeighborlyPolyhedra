@@ -169,9 +169,9 @@ def realize_group(perms: list[tuple[int, ...]]) -> list[tuple[tuple[int, ...], n
     return None
 
 
-class Symmetric:
+class Symmetry:
     """Decode a short genome into n planes invariant under a group of (perm, R) pairs:
-    planes[perm[i]] = R planes[i]. Symmetric(perm, R) uses the cyclic group they generate."""
+    planes[perm[i]] = R planes[i]. Symmetry(perm, R) uses the cyclic group they generate."""
 
     def __init__(self, perm: tuple[int, ...], R: np.ndarray, group=None):
         n = len(perm)
@@ -210,3 +210,34 @@ class Symmetric:
     def planes(self, genomes: np.ndarray) -> np.ndarray:
         """(..., dim) genomes -> (..., n, 3) planes."""
         return (genomes @ self.M.T).reshape(*genomes.shape[:-1], self.n, 3)
+
+    def genome(self, planes: np.ndarray) -> np.ndarray:
+        """Genome of the symmetric plane set closest to planes (least squares)."""
+        return np.linalg.lstsq(self.M, planes.ravel(), rcond=None)[0]
+
+
+def symmetries(tris: list[Triangle], n: int) -> list[Symmetry]:
+    """Identity first, then (automorphism, orthogonal map) with a usable genome, one
+    automorphism per conjugacy class (conjugate ones give congruent searches; so do inverses)."""
+    auts = automorphisms(tris, n)
+    group = [p for p, _ in auts]
+
+    def key(p):
+        inv = tuple(sorted(range(n), key=lambda i: p[i]))
+        return min(tuple(a[q[i]] for i in sorted(range(n), key=lambda i: a[i])) for a in group for q in (p, inv))
+
+    out = [Symmetry(tuple(range(n)), np.eye(3))]
+    seen = set()
+    for perm, pres in auts:
+        if order(perm) > 1 and key(perm) not in seen:
+            seen.add(key(perm))
+            for R in realizations(perm, pres):
+                s = Symmetry(perm, R)
+                if all(len(b) for _, b in s.orbits):  # a face fixed by -I cannot exist
+                    out.append(s)
+    cyclic_max = max(order(p) for p in group)
+    if len(group) > cyclic_max:  # non-cyclic group: also offer the whole group
+        g = realize_group(group)
+        if g is not None:
+            out.append(Symmetry(tuple(range(n)), np.eye(3), group=g))
+    return out

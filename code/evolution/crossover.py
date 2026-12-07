@@ -1,9 +1,11 @@
 import numpy as np
 
-from evolution.agent import Simple
+from evolution.agent import Agent
 
 
-def uniform(a: Simple, b: Simple, rng: np.random.Generator) -> Simple:
-    """New agent taking each row (gene group) from either parent with equal probability."""
+def uniform(a: Agent, b: Agent, rng: np.random.Generator) -> Agent:
+    """New agent taking each row of the genome (a plane, or one gene) from either parent with equal probability."""
     pick = rng.random(len(a.genome)) < 0.5
-    return Simple(np.where(pick[:, None], a.genome, b.genome))
+    genome = a.genome.copy()
+    genome[pick] = b.genome[pick]
+    return a.child(genome)
