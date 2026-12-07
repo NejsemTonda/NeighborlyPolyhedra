@@ -18,3 +18,12 @@ def show(verts: Array, faces: list[Face], title: str = "") -> None:
     ax.set_title(title)
     plt.show()
 
+
+
+if __name__ == "__main__":
+    import sys
+
+    from polyhedra.objfile import load_obj
+
+    verts, faces, _ = load_obj(sys.argv[1])
+    show(verts, faces, sys.argv[1])
