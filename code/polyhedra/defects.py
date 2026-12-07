@@ -6,7 +6,7 @@ from polyhedra.topology import Edge, Face
 
 
 def _segments_cross(a: Array, b: Array, c: Array, d: Array, eps: float = 1e-3) -> bool:
-    """Like the reference repo: near-touching segments (within eps) count as crossing."""
+    """Like Razorcross's solver: near-touching segments (within eps) count as crossing."""
     da, db, ba = b - a, c - d, c - a
     det = da[0] * db[1] - da[1] * db[0]
     if det * det < 1e-10:  # parallel: crossing if the lines nearly coincide
@@ -54,7 +54,7 @@ def count_crossings(verts: Array, planes: Array, faces: list[Face]) -> int:
 def count_intersections(verts: Array, planes: Array, faces: list[Face], edges: list[Edge]) -> int:
     """Edges piercing a face. A hit on the face's boundary counts too (too close),
     unless both edges lie in one other face: then it is that face's crossing.
-    Differs from the reference repo in one point: a hit near a face corner always counts."""
+    Differs from Razorcross's solver in one point: a hit near a face corner always counts."""
     face_sets = [set(f) for f in faces]
     total = 0
     for normal, face in zip(planes, faces):

@@ -3,10 +3,10 @@ import numpy as np
 
 from evolution.fitness import compile_topology, evaluate
 from evolution.symmetry import Symmetry, automorphisms, order, realizations, symmetries
-from polyhedra.topology import load_triangulation, polyhedron, repo_topology
+from polyhedra.topology import load_triangulation, polyhedron
 from polyhedra.verify import problems
 
-# A Szilassi polyhedron found by evolution.ea (n=7, C2 symmetry), rounded to 6 digits.
+# A Szilassi polyhedron found by evolution.search (n=7, C2 symmetry), rounded to 6 digits.
 SZILASSI = np.array([[0.0, 0.0, -0.911928], [-1.112383, -0.546935, 0.252139], [-0.612044, -1.769985, 1.501343],
                      [1.482634, -0.346603, -0.549815], [1.112383, 0.546935, 0.252139],
                      [0.612044, 1.769985, 1.501343], [-1.482634, 0.346603, -0.549815]])
@@ -49,7 +49,7 @@ def test_symmetric_generator() -> None:
 
 
 def test_tetrahedral_group_n12() -> None:
-    S = symmetries(repo_topology(57), 12)[-1]  # automorphism group A4, realized by rotations
+    S = symmetries(load_triangulation(12, 58, True), 12)[-1]  # automorphism group A4, realized by rotations
     assert S.order == 12 and S.dim == 3
     P = S.planes(np.random.default_rng(0).normal(size=3))
     assert len({tuple(np.round(p, 9)) for p in P}) == 12

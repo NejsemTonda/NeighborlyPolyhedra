@@ -5,7 +5,6 @@ from pathlib import Path
 from triangulations.neighborly import neighborly_triangulations
 
 CACHE_DIR = Path(__file__).parent.parent / "triangulations"
-REPO_TOPOLOGIES = Path(__file__).parent.parent / "tmp/NeighborlyPolyhedra/topologies.txt"
 
 Triangle = tuple[int, int, int]  # three faces meeting at one polyhedron vertex
 Face = list[int]                 # polyhedron vertex indices in cyclic order
@@ -24,8 +23,8 @@ def load_triangulation(n: int, index: int = 0, cached: bool = False) -> list[Tri
     return [(a, b, c) for a, b, c in tris]
 
 
-def repo_topology(index: int, path: Path = REPO_TOPOLOGIES) -> list[Triangle]:
-    """index-th (0-based) line of a topologies.txt-style file (optional "no.XX" name first)."""
+def read_topology(path: str | Path, index: int) -> list[Triangle]:
+    """index-th (0-based) non-empty line of a file of base-36 triples (an optional name first)."""
     line = [l for l in Path(path).read_text().splitlines() if l.strip()][index]
     return [(int(t[0], 36), int(t[1], 36), int(t[2], 36)) for t in line.split() if len(t) == 3]
 

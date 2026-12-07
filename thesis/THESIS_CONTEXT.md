@@ -67,7 +67,7 @@ cyclic order 01a→04a→045→058→038→023→029→069→067→07b→01b; ne
 
 n=7 analogue (Szilassi/Császár): orbit of {0,1,3} and {0,2,3} under i → i+1 mod 7 (14 triples).
 
-## 4. The reference implementation (repo `tmp/NeighborlyPolyhedra`, C++/Eigen)
+## 4. The reference implementation (Razorcross's NeighborlyPolyhedra, C++/Eigen)
 
 Source of the "Razorcross" result (YouTube video by the repo author).
 1. Loads one of the 59 topologies; `dual_graph` + `fix_face_ordering` produce the 12 face

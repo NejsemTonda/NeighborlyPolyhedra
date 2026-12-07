@@ -1,4 +1,4 @@
-"""Save/load a polyhedron as Wavefront OBJ (same format as the reference repo's solutions)."""
+"""Save/load a polyhedron as Wavefront OBJ (same format as Razorcross's solutions)."""
 from os import PathLike
 
 import numpy as np
