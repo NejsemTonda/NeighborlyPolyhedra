@@ -3,3 +3,4 @@ __pycache__/
 triangulations/*.txt
 *.obj
 venv/
+results/

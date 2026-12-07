@@ -17,13 +17,16 @@ def _segments_cross(a: Array, b: Array, c: Array, d: Array, eps: float = 1e-3) -
 
 
 def _edge_hit(p: Array, poly: Array, tol: float = 1e-3, corner: float = 3e-3) -> int | None:
-    """Index j if p lies on edge (j, j+1) of poly away from its corners, else None."""
+    """Index j if p lies on edge (j, j+1) of poly away from its corners, -1 if it lies
+    on an edge near a corner, else None."""
+    near = False
     for j, (a, b) in enumerate(zip(poly, np.roll(poly, -1, axis=0))):
         t = np.clip((p - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)
-        near_corner = min(np.linalg.norm(p - a), np.linalg.norm(p - b)) < corner
-        if np.linalg.norm(a + t * (b - a) - p) < tol and not near_corner:
-            return j
-    return None
+        if np.linalg.norm(a + t * (b - a) - p) < tol:
+            if min(np.linalg.norm(p - a), np.linalg.norm(p - b)) >= corner:
+                return j
+            near = True
+    return -1 if near else None
 
 
 def _inside(p: Array, poly: Array) -> bool:
@@ -50,7 +53,8 @@ def count_crossings(verts: Array, planes: Array, faces: list[Face]) -> int:
 
 def count_intersections(verts: Array, planes: Array, faces: list[Face], edges: list[Edge]) -> int:
     """Edges piercing a face. A hit on the face's boundary counts too (too close),
-    unless both edges lie in one other face: then it is that face's crossing."""
+    unless both edges lie in one other face: then it is that face's crossing.
+    Differs from the reference repo in one point: a hit near a face corner always counts."""
     face_sets = [set(f) for f in faces]
     total = 0
     for normal, face in zip(planes, faces):
@@ -67,6 +71,10 @@ def count_intersections(verts: Array, planes: Array, faces: list[Face], edges: l
             j = _edge_hit(p, poly)
             if j is None:
                 total += _inside(p, poly)
+            elif j == -1:
+                # The hit is f∩g∩h, exactly on the line of a side, so the inside test here
+                # is decided by rounding; an edge this close to a corner is a near-touch anyway.
+                total += 1
             else:
                 quad = {k, l, face[j], face[(j + 1) % len(face)]}
                 total += not any(quad <= fs for fs in face_sets)
